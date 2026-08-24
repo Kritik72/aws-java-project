@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>aws-java-project</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --border: #262a36;
+    --text: #e6e8ee;
+    --muted: #8b90a0;
+    --accent: #5b8cff;
+    --up: #35c76b;
+    --down: #ef5257;
+    --unknown: #9aa1b3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .subtitle { color: var(--muted); margin: 0 0 24px; font-size: 0.9rem; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .card h2 {
+    font-size: 1rem;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--unknown);
+  }
+  .badge.up { background: var(--up); }
+  .badge.down { background: var(--down); }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 10px 0 4px;
+  }
+  input, textarea {
+    width: 100%;
+    background: #0c0e14;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
+  }
+  button {
+    margin-top: 12px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  button:hover { opacity: 0.9; }
+  button.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > * { flex: 1; }
+  pre.output {
+    margin-top: 12px;
+    background: #0c0e14;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 0.8rem;
+    max-height: 200px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .health-list { list-style: none; padding: 0; margin: 0; }
+  .health-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .health-list li:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+  <h1>aws-java-project</h1>
+  <p class="subtitle">Spring Boot + SQS / SNS / DynamoDB, wired up for learning DevOps basics.</p>
+
+  <div class="grid">
+
+    <!-- Health -->
+    <div class="card">
+      <h2><span id="overall-badge" class="badge"></span> Health</h2>
+      <ul id="health-list" class="health-list">
+        <li>Loading…</li>
+      </ul>
+      <button class="secondary" onclick="loadHealth()">Refresh</button>
+    </div>
+
+    <!-- SQS -->
+    <div class="card">
+      <h2><span class="badge up"></span> SQS</h2>
+      <label for="sqs-body">Message body</label>
+      <textarea id="sqs-body" rows="2" placeholder="hello from the web UI"></textarea>
+      <div class="row">
+        <button onclick="sendSqs()">Send</button>
+        <button class="secondary" onclick="receiveSqs()">Receive</button>
+      </div>
+      <pre id="sqs-output" class="output"></pre>
+    </div>
+
+    <!-- SNS -->
+    <div class="card">
+      <h2><span class="badge up"></span> SNS</h2>
+      <label for="sns-message">Notification message</label>
+      <textarea id="sns-message" rows="2" placeholder="deploy finished"></textarea>
+      <button onclick="publishSns()">Publish</button>
+      <pre id="sns-output" class="output"></pre>
+    </div>
+
+    <!-- DynamoDB -->
+    <div class="card">
+      <h2><span class="badge up"></span> DynamoDB</h2>
+      <label for="ddb-id">Item id</label>
+      <input id="ddb-id" placeholder="item-1" />
+      <label for="ddb-data">Item data</label>
+      <input id="ddb-data" placeholder="some value" />
+      <div class="row">
+        <button onclick="putItem()">Put item</button>
+        <button class="secondary" onclick="getItem()">Get by id</button>
+      </div>
+      <button class="secondary" onclick="listItems()">List recent items</button>
+      <pre id="ddb-output" class="output"></pre>
+    </div>
+
+  </div>
+
+<script>
+async function callApi(url, options) {
+  const res = await fetch(url, options);
+  let body;
+  try { body = await res.json(); } catch { body = await res.text(); }
+  if (!res.ok) {
+    throw new Error(typeof body === "string" ? body : JSON.stringify(body));
+  }
+  return body;
+}
+
+function show(elId, value) {
+  document.getElementById(elId).textContent =
+    typeof value === "string" ? value : JSON.stringify(value, null, 2);
+}
+
+function showError(elId, err) {
+  document.getElementById(elId).textContent = "Error: " + err.message;
+}
+
+// --- Health ---
+async function loadHealth() {
+  const list = document.getElementById("health-list");
+  const overallBadge = document.getElementById("overall-badge");
+  list.innerHTML = "<li>Loading…</li>";
+  try {
+    const health = await callApi("/actuator/health");
+    overallBadge.className = "badge " + (health.status === "UP" ? "up" : "down");
+    const components = health.components || {};
+    const entries = Object.entries(components);
+    list.innerHTML = "";
+    if (entries.length === 0) {
+      list.innerHTML = "<li>No components reported</li>";
+    }
+    for (const [name, detail] of entries) {
+      const li = document.createElement("li");
+      const status = detail.status || "UNKNOWN";
+      li.innerHTML = `<span>${name}</span><span class="badge ${status === "UP" ? "up" : "down"}"></span>`;
+      list.appendChild(li);
+    }
+  } catch (err) {
+    overallBadge.className = "badge down";
+    list.innerHTML = `<li>Error loading health: ${err.message}</li>`;
+  }
+}
+
+// --- SQS ---
+async function sendSqs() {
+  const body = document.getElementById("sqs-body").value;
+  try {
+    const result = await callApi("/api/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ body })
+    });
+    show("sqs-output", result);
+  } catch (err) {
+    showError("sqs-output", err);
+  }
+}
+
+async function receiveSqs() {
+  try {
+    const result = await callApi("/api/messages");
+    show("sqs-output", result);
+  } catch (err) {
+    showError("sqs-output", err);
+  }
+}
+
+// --- SNS ---
+async function publishSns() {
+  const message = document.getElementById("sns-message").value;
+  try {
+    const result = await callApi("/api/notifications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+    show("sns-output", result);
+  } catch (err) {
+    showError("sns-output", err);
+  }
+}
+
+// --- DynamoDB ---
+async function putItem() {
+  const id = document.getElementById("ddb-id").value;
+  const data = document.getElementById("ddb-data").value;
+  try {
+    const result = await callApi("/api/table/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, data })
+    });
+    show("ddb-output", result);
+  } catch (err) {
+    showError("ddb-output", err);
+  }
+}
+
+async function getItem() {
+  const id = document.getElementById("ddb-id").value;
+  try {
+    const result = await callApi(`/api/table/items/${encodeURIComponent(id)}`);
+    show("ddb-output", result);
+  } catch (err) {
+    showError("ddb-output", err);
+  }
+}
+
+async function listItems() {
+  try {
+    const result = await callApi("/api/table/items");
+    show("ddb-output", result);
+  } catch (err) {
+    showError("ddb-output", err);
+  }
+}
+
+loadHealth();
+</script>
+</body>
+</html>

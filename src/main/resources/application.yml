@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: aws-java-project
+
+server:
+  port: 8082
+
+# --- AWS settings ---
+# All values can be overridden via environment variables, e.g.:
+#   AWS_REGION=us-east-1
+#   AWS_SQS_QUEUE-URL=https://sqs.us-east-1.amazonaws.com/123456789012/my-queue
+aws:
+  region: ap-south-1
+  sqs:
+    queue-url: https://sqs.ap-south-1.amazonaws.com/924279027628/dev-sample-sqs
+    # Optional: point at a local endpoint (e.g. LocalStack) for local dev/testing
+    endpoint-override: ${AWS_SQS_ENDPOINT_OVERRIDE:}
+  sns:
+    topic-arn: arn:aws:sns:ap-south-1:924279027628:dev-sample-sns
+    endpoint-override: ${AWS_SNS_ENDPOINT_OVERRIDE:}
+  dynamodb:
+    table-name: dev-sample-table
+    endpoint-override: ${AWS_DYNAMODB_ENDPOINT_OVERRIDE:}
+
+# --- Actuator / health checks ---
+management:
+  endpoints:
+    web:
+      exposure:
+        # Exposes /actuator/health, /actuator/info, /actuator/metrics
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+      # Marks the whole app DOWN if the SQS health indicator fails.
+      # Set to "never" if you don't want AWS connectivity to affect liveness.
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.techcircle.awsapp: DEBUG

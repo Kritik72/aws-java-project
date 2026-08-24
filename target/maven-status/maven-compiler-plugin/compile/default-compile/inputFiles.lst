@@ -1,0 +1,13 @@
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/AwsJavaProjectApplication.java
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/config/AwsConfig.java
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/config/AwsProperties.java
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/controller/DynamoDbController.java
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/controller/SnsController.java
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/controller/SqsController.java
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/health/DynamoDbHealthIndicator.java
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/health/SnsHealthIndicator.java
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/health/SqsHealthIndicator.java
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/model/Item.java
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/service/DynamoDbService.java
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/service/SnsService.java
+/Users/kritikvaishnav/Downloads/aws-java-project/src/main/java/com/techcircle/awsapp/service/SqsService.java
