@@ -1,8 +1,6 @@
 com/techcircle/awsapp/AwsJavaProjectApplication.class
 com/techcircle/awsapp/controller/SqsController.class
-com/techcircle/awsapp/health/SnsHealthIndicator.class
 com/techcircle/awsapp/config/AwsProperties$Sns.class
-com/techcircle/awsapp/health/SqsHealthIndicator.class
 com/techcircle/awsapp/config/AwsProperties$Dynamodb.class
 com/techcircle/awsapp/config/AwsConfig.class
 com/techcircle/awsapp/controller/SqsController$SendMessageRequestDto.class
@@ -12,7 +10,6 @@ com/techcircle/awsapp/controller/DynamoDbController.class
 com/techcircle/awsapp/controller/SnsController$PublishRequestDto.class
 com/techcircle/awsapp/config/AwsProperties.class
 com/techcircle/awsapp/service/SnsService.class
-com/techcircle/awsapp/health/DynamoDbHealthIndicator.class
 com/techcircle/awsapp/controller/SnsController.class
 com/techcircle/awsapp/controller/DynamoDbController$PutItemRequestDto.class
 com/techcircle/awsapp/model/Item.class

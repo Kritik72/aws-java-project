@@ -2,24 +2,25 @@ spring:
   application:
     name: aws-java-project
 
-server:
-  port: 8082
 
 # --- AWS settings ---
-# All values can be overridden via environment variables, e.g.:
-#   AWS_REGION=us-east-1
-#   AWS_SQS_QUEUE-URL=https://sqs.us-east-1.amazonaws.com/123456789012/my-queue
+# Intentionally no real defaults here -- these are resource identifiers that
+# differ per environment and are supplied by the Helm chart's `config` values
+# (k8s-helm-config/apps/aws-java-project/envs/<env>/values.yaml) as env vars.
+# If one is missing, the app fails fast at the point of use (see
+# AwsProperties / Sqs|Sns|DynamoDb *Service*) instead of silently falling
+# back to another environment's queue/topic/table.
 aws:
-  region: ap-south-1
+  region: ${AWS_REGION:}
   sqs:
-    queue-url: https://sqs.ap-south-1.amazonaws.com/924279027628/dev-sample-sqs
+    queue-url: ${AWS_SQS_QUEUE_URL:}
     # Optional: point at a local endpoint (e.g. LocalStack) for local dev/testing
     endpoint-override: ${AWS_SQS_ENDPOINT_OVERRIDE:}
   sns:
-    topic-arn: arn:aws:sns:ap-south-1:924279027628:dev-sample-sns
+    topic-arn: ${AWS_SNS_TOPIC_ARN:}
     endpoint-override: ${AWS_SNS_ENDPOINT_OVERRIDE:}
   dynamodb:
-    table-name: dev-sample-table
+    table-name: ${AWS_DYNAMODB_TABLE_NAME:}
     endpoint-override: ${AWS_DYNAMODB_ENDPOINT_OVERRIDE:}
 
 # --- Actuator / health checks ---
